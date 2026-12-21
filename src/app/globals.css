@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+:root {
+  --bg-avatar: #12151a;
+  --bg-card: #1c212a;
+  --bg-card-hover: #242b36;
+  --bg-bubble: #28303d;
+  --bg-input: #171c23;
+  --text-main: #e8ecf2;
+  --text-muted: #95a2b5;
+  --text-faint: #637085;
+  --cyan-glow: #38bdf8;
+  --cyan-soft: #7dd3fc;
+  --emerald-quiet: #34d399;
+  --amber-warm: #fbbf24;
+  --rose-dusk: #f43f5e;
+  --border-line: rgba(232, 236, 242, 0.10);
+  --border-glow: rgba(56, 189, 248, 0.28);
+}
+
+[data-theme="light"] {
+  --bg-avatar: #f6f8fa;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f1f4f8;
+  --bg-bubble: #ffffff;
+  --bg-input: #edf1f6;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --text-faint: #94a3b8;
+  --cyan-glow: #0284c7;
+  --cyan-soft: #38bdf8;
+  --emerald-quiet: #059669;
+  --amber-warm: #d97706;
+  --rose-dusk: #e11d48;
+  --border-line: rgba(30, 41, 59, 0.08);
+  --border-glow: rgba(2, 132, 199, 0.25);
+}
+
+@theme inline {
+  --color-avatar: var(--bg-avatar);
+  --color-card: var(--bg-card);
+  --color-card-hover: var(--bg-card-hover);
+  --color-bubble: var(--bg-bubble);
+  --color-input: var(--bg-input);
+  --color-text-main: var(--text-main);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-cyan: var(--cyan-glow);
+  --color-cyan-soft: var(--cyan-soft);
+  --color-emerald: var(--emerald-quiet);
+  --color-amber: var(--amber-warm);
+  --color-rose: var(--rose-dusk);
+  --color-border: var(--border-line);
+  --font-serif: var(--font-lora), Georgia, serif;
+  --font-sans: var(--font-source-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-avatar);
+  color: var(--text-main);
+  font-family: var(--font-source-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: background-color 0.4s ease, color 0.4s ease;
+  overflow-x: hidden;
+}
+
+/* Let macOS handle native overlay scrollbars automatically just like Awake */

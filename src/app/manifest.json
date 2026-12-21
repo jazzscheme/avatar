@@ -1,0 +1,21 @@
+{
+  "name": "Avatar",
+  "short_name": "Avatar",
+  "description": "Yoda Companion & Live AI Studio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#12151a",
+  "theme_color": "#12151a",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
