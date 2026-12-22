@@ -1,7 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="100%" height="100%">
   <defs>
-    <!-- Planet Spherical Shading & Lighting (inspired by the blue orb / Earth) -->
-    <radialGradient id="planetSphere" cx="35%" cy="30%" r="70%">
+    <!-- Contact shadow beneath the seated orb -->
+    <radialGradient id="contactShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.65" />
+      <stop offset="40%" stop-color="#000000" stop-opacity="0.38" />
+      <stop offset="75%" stop-color="#000000" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Planet Spherical Shading & Lighting (cx=35%, cy=30% relative to sphere) -->
+    <radialGradient id="planetSphere" cx="35%" cy="28%" r="68%">
       <stop offset="0%" stop-color="#7dd3fc" />
       <stop offset="25%" stop-color="#38bdf8" />
       <stop offset="60%" stop-color="#0284c7" />
@@ -10,10 +18,10 @@
     </radialGradient>
 
     <!-- Atmospheric Limb Glow / Corona -->
-    <radialGradient id="atmosphereRim" cx="50%" cy="50%" r="50%">
-      <stop offset="85%" stop-color="#38bdf8" stop-opacity="0" />
-      <stop offset="96%" stop-color="#38bdf8" stop-opacity="0.6" />
-      <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.9" />
+    <radialGradient id="atmosphereRim" cx="50%" cy="48%" r="50%">
+      <stop offset="84%" stop-color="#38bdf8" stop-opacity="0" />
+      <stop offset="95%" stop-color="#38bdf8" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.85" />
     </radialGradient>
 
     <!-- Continental Landmass Gradients -->
@@ -37,24 +45,34 @@
     </linearGradient>
 
     <!-- Nightside Shadow Crescent for 3D realism -->
-    <radialGradient id="nightShadow" cx="80%" cy="75%" r="70%">
+    <radialGradient id="nightShadow" cx="82%" cy="78%" r="68%">
       <stop offset="0%" stop-color="#020617" stop-opacity="0.88" />
       <stop offset="55%" stop-color="#020617" stop-opacity="0.55" />
       <stop offset="85%" stop-color="#020617" stop-opacity="0" />
     </radialGradient>
 
-    <!-- Clip Path for Planet Body (r=126 fills entire 256x256 viewBox to bleed edges like Jedi) -->
+    <!-- Bottom contact ambient shadow on orb base -->
+    <linearGradient id="baseGroundShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#020617" stop-opacity="0" />
+      <stop offset="70%" stop-color="#020617" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#020617" stop-opacity="0.65" />
+    </linearGradient>
+
+    <!-- Clip Path for Seated Planet Body (cx=128, cy=122, r=115 matching Jedi's height & diameter) -->
     <clipPath id="globeClip">
-      <circle cx="128" cy="128" r="126" />
+      <circle cx="128" cy="122" r="115" />
     </clipPath>
   </defs>
 
-  <!-- The Planet Sphere Base (Oceans) fills to diameter 252 (r=126) matching Jedi orb -->
-  <circle cx="128" cy="128" r="126" fill="url(#planetSphere)" />
+  <!-- 1. Contact / Floor Shadow (Grounded like Jedi) -->
+  <ellipse cx="128" cy="239" rx="76" ry="11" fill="url(#contactShadow)" />
 
-  <!-- Clipped Surface Features: Landmasses, Continents, Clouds, Night Shadow -->
+  <!-- 2. The Planet Sphere Base -->
+  <circle cx="128" cy="122" r="115" fill="url(#planetSphere)" />
+
+  <!-- 3. Clipped Surface Features: Landmasses, Continents, Clouds, Night Shadow -->
   <g clip-path="url(#globeClip)">
-    <g transform="translate(128 128) scale(1.35) translate(-128 -128)">
+    <g transform="translate(128 122) scale(1.23) translate(-128 -128)">
       <!-- Continental Mass North-West -->
       <path d="M 85 46 
                C 95 50, 115 58, 120 72 
@@ -112,14 +130,17 @@
     </g>
 
     <!-- Dynamic 3D Spherical Specular Light Arc -->
-    <path d="M 64 54 C 88 42, 120 40, 152 48 C 140 52, 108 50, 84 62 C 72 68, 62 82, 58 98 C 54 84, 56 66, 64 54 Z"
+    <path d="M 68 53 C 90 42, 120 40, 150 47 C 139 51, 109 49, 87 60 C 76 66, 67 79, 63 94 C 59 81, 61 64, 68 53 Z"
           fill="#ffffff" 
           opacity="0.38" />
 
     <!-- Nightside Shadow Overlay -->
-    <circle cx="128" cy="128" r="126" fill="url(#nightShadow)" />
+    <circle cx="128" cy="122" r="115" fill="url(#nightShadow)" />
 
     <!-- Atmospheric Rim Light Interior -->
-    <circle cx="128" cy="128" r="126" fill="url(#atmosphereRim)" />
+    <circle cx="128" cy="122" r="115" fill="url(#atmosphereRim)" />
+
+    <!-- Subtle base occlusion gradient (seated on ground) -->
+    <rect x="13" y="160" width="230" height="85" fill="url(#baseGroundShadow)" />
   </g>
 </svg>

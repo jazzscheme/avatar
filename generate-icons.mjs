@@ -16,13 +16,7 @@ async function generatePng() {
   fs.writeFileSync(path.join(process.cwd(), "public", "icon-512.png"), png512);
   fs.writeFileSync(path.join(process.cwd(), "public", "icon.png"), png512);
 
-  // Also replace ApplicationIcon.icns in Avatar.app if it exists
-  const appResources = "/Users/cartier/Applications/Avatar.app/Contents/Resources";
-  if (fs.existsSync(appResources)) {
-    // Generate 1024, 512, etc if needed or copy png to resources
-    fs.writeFileSync(path.join(appResources, "ApplicationIcon.png"), png512);
-  }
-  console.log("Successfully generated crisp transparent PNG icons!");
+  console.log("Successfully generated crisp transparent PNG icons in public/!");
 }
 
 generatePng();
