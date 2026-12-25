@@ -19,6 +19,11 @@ export interface Session {
   contextIds?: string[];
   contextId?: string;
   effort?: "low" | "medium" | "high";
+  tokenCount?: number;
+  cachedTokens?: number;
+  taskCost?: number;
+  taskSteps?: number;
+  responseId?: string;
 }
 
 export interface ContextProfile {
@@ -44,7 +49,7 @@ export const INITIAL_SETTINGS: AvatarSettings = {
   theme: "dark",
 };
 
-export function createNewSession(title = "New Discussion"): Session {
+export function createNewSession(title = ""): Session {
   const now = Date.now();
   return {
     id: `session_${now}_${Math.random().toString(36).substring(2, 7)}`,
@@ -55,6 +60,10 @@ export function createNewSession(title = "New Discussion"): Session {
     contextIds: ["yoda.md"],
     contextId: "yoda.md",
     effort: "low",
+    taskSteps: 0,
+    tokenCount: 0,
+    cachedTokens: 0,
+    taskCost: 0,
   };
 }
 

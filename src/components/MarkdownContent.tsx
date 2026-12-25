@@ -6,122 +6,244 @@ interface MarkdownContentProps {
   content: string;
 }
 
+type Block =
+  | { type: "code"; lang: string; code: string }
+  | { type: "heading"; level: number; text: string }
+  | { type: "quote"; lines: string[] }
+  | { type: "ul"; items: string[] }
+  | { type: "ol"; items: string[] }
+  | { type: "p"; lines: string[] };
+
 export function MarkdownContent({ content }: MarkdownContentProps) {
-  // Simple, robust rendering of paragraphs, code fences, headers, and bullet lists
-  const lines = content.split("\n");
-  const elements: React.ReactNode[] = [];
-  let inCodeBlock = false;
-  let codeBlockLanguage = "";
-  let codeBlockLines: string[] = [];
-  let listItems: string[] = [];
+  if (!content) return null;
 
-  const flushList = (key: string) => {
-    if (listItems.length > 0) {
-      elements.push(
-        <ul key={key} className="my-3 ml-6 list-disc space-y-1.5 text-[var(--text-main)] text-[17px] sm:text-[18px]">
-          {listItems.map((item, idx) => (
-            <li key={idx} className="leading-[1.75]">
-              {renderInline(item)}
-            </li>
-          ))}
-        </ul>
-      );
-      listItems = [];
+  // Unescape literal \n if content contains escaped newline sequences
+  const normalized = content.includes("\\n") ? content.replace(/\\n/g, "\n") : content;
+
+  const blocks = parseBlocks(normalized);
+
+  return (
+    <div className="space-y-2">
+      {blocks.map((block, idx) => {
+        switch (block.type) {
+          case "code":
+            return (
+              <div
+                key={idx}
+                className="my-2 overflow-hidden rounded-lg border border-[var(--border-line)] bg-[var(--bg-input)]"
+              >
+                {block.lang && (
+                  <div className="border-b border-[var(--border-line)] bg-[var(--bg-card)] px-3 py-0.5 text-xs font-mono text-[var(--text-muted)]">
+                    {block.lang}
+                  </div>
+                )}
+                <pre className="overflow-x-auto p-3 text-[14px] md:text-[15px] font-mono text-[var(--cyan-soft)] leading-relaxed">
+                  <code>{block.code}</code>
+                </pre>
+              </div>
+            );
+
+          case "heading": {
+            if (block.level === 1) {
+              return (
+                <h1 key={idx} className="mt-5 mb-2 font-serif text-2xl font-bold text-[var(--text-main)]">
+                  {renderInline(block.text)}
+                </h1>
+              );
+            }
+            if (block.level === 2) {
+              return (
+                <h2 key={idx} className="mt-4 mb-1.5 font-serif text-xl font-semibold text-[var(--cyan-glow)]">
+                  {renderInline(block.text)}
+                </h2>
+              );
+            }
+            return (
+              <h3 key={idx} className="mt-3.5 mb-1 font-serif text-lg font-semibold text-[var(--cyan-soft)]">
+                {renderInline(block.text)}
+              </h3>
+            );
+          }
+
+          case "quote":
+            return (
+              <blockquote
+                key={idx}
+                className="pl-4 border-l-2 border-[var(--cyan-glow)]/40 italic font-serif text-[var(--text-muted)] my-2 space-y-1"
+              >
+                {block.lines.map((ql, qIdx) => (
+                  <div key={qIdx} className="leading-normal">
+                    {renderInline(ql)}
+                  </div>
+                ))}
+              </blockquote>
+            );
+
+          case "ul":
+            return (
+              <ul key={idx} className="my-1.5 ml-5 list-disc space-y-1.5 text-[var(--text-main)] text-[18px] sm:text-[19px]">
+                {block.items.map((item, itemIdx) => (
+                  <li key={itemIdx} className="leading-snug">
+                    {renderInline(item)}
+                  </li>
+                ))}
+              </ul>
+            );
+
+          case "ol":
+            return (
+              <ol key={idx} className="my-1.5 ml-5 list-decimal space-y-1.5 text-[var(--text-main)] text-[18px] sm:text-[19px]">
+                {block.items.map((item, itemIdx) => (
+                  <li key={itemIdx} className="leading-snug">
+                    {renderInline(item)}
+                  </li>
+                ))}
+              </ol>
+            );
+
+          case "p":
+            return (
+              <p key={idx} className="my-1 leading-snug text-[18px] sm:text-[19px] text-[var(--text-main)]">
+                {block.lines.map((line, lineIdx) => (
+                  <React.Fragment key={lineIdx}>
+                    {lineIdx > 0 && <br />}
+                    {renderInline(line)}
+                  </React.Fragment>
+                ))}
+              </p>
+            );
+        }
+      })}
+    </div>
+  );
+}
+
+function parseBlocks(text: string): Block[] {
+  const lines = text.split("\n");
+  const blocks: Block[] = [];
+
+  let i = 0;
+  while (i < lines.length) {
+    const rawLine = lines[i];
+    const trimmed = rawLine.trim();
+
+    // Skip empty lines
+    if (!trimmed) {
+      i++;
+      continue;
     }
-  };
 
-  const flushCodeBlock = (key: string) => {
-    if (codeBlockLines.length > 0) {
-      elements.push(
-        <div key={key} className="my-3 overflow-hidden rounded-lg border border-[var(--border-line)] bg-[var(--bg-input)]">
-          {codeBlockLanguage && (
-            <div className="border-b border-[var(--border-line)] bg-[var(--bg-card)] px-3 py-1 text-xs font-mono text-[var(--text-muted)]">
-              {codeBlockLanguage}
-            </div>
-          )}
-          <pre className="overflow-x-auto p-4 text-[14px] md:text-[15px] font-mono text-[var(--cyan-soft)] leading-relaxed">
-            <code>{codeBlockLines.join("\n")}</code>
-          </pre>
-        </div>
-      );
-      codeBlockLines = [];
-    }
-  };
-
-  lines.forEach((line, index) => {
-    // Code block delimiters
-    if (line.startsWith("```")) {
-      if (inCodeBlock) {
-        flushCodeBlock(`code-${index}`);
-        inCodeBlock = false;
-        codeBlockLanguage = "";
-      } else {
-        flushList(`list-before-code-${index}`);
-        inCodeBlock = true;
-        codeBlockLanguage = line.slice(3).trim();
+    // Fenced code block ```lang
+    if (trimmed.startsWith("```")) {
+      const lang = trimmed.slice(3).trim();
+      const codeLines: string[] = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+        codeLines.push(lines[i]);
+        i++;
       }
-      return;
+      if (i < lines.length) i++; // skip closing ```
+      blocks.push({ type: "code", lang, code: codeLines.join("\n") });
+      continue;
     }
 
-    if (inCodeBlock) {
-      codeBlockLines.push(line);
-      return;
+    // Headings #, ##, ###
+    if (trimmed.startsWith("### ")) {
+      blocks.push({ type: "heading", level: 3, text: trimmed.slice(4).trim() });
+      i++;
+      continue;
+    }
+    if (trimmed.startsWith("## ")) {
+      blocks.push({ type: "heading", level: 2, text: trimmed.slice(3).trim() });
+      i++;
+      continue;
+    }
+    if (trimmed.startsWith("# ")) {
+      blocks.push({ type: "heading", level: 1, text: trimmed.slice(2).trim() });
+      i++;
+      continue;
     }
 
-    // Unordered lists
-    if (line.trim().startsWith("- ") || line.trim().startsWith("* ")) {
-      listItems.push(line.trim().slice(2));
-      return;
-    } else {
-      flushList(`list-${index}`);
+    // Blockquote >
+    if (trimmed.startsWith(">")) {
+      const quoteLines: string[] = [];
+      while (i < lines.length && lines[i].trim().startsWith(">")) {
+        const l = lines[i].trim();
+        quoteLines.push(l.startsWith("> ") ? l.slice(2) : l.slice(1));
+        i++;
+      }
+      blocks.push({ type: "quote", lines: quoteLines });
+      continue;
     }
 
-    // Headers
-    if (line.startsWith("### ")) {
-      elements.push(
-        <h3 key={index} className="mt-5 mb-2 font-serif text-xl font-semibold text-[var(--cyan-soft)]">
-          {renderInline(line.slice(4))}
-        </h3>
-      );
-      return;
-    }
-    if (line.startsWith("## ")) {
-      elements.push(
-        <h2 key={index} className="mt-6 mb-2.5 font-serif text-2xl font-semibold text-[var(--cyan-glow)]">
-          {renderInline(line.slice(3))}
-        </h2>
-      );
-      return;
-    }
-    if (line.startsWith("# ")) {
-      elements.push(
-        <h1 key={index} className="mt-7 mb-3 font-serif text-3xl font-bold text-[var(--text-main)]">
-          {renderInline(line.slice(2))}
-        </h1>
-      );
-      return;
+    // Bullet list item: - item or * item
+    if (/^[\*\-]\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (i < lines.length) {
+        const curTrim = lines[i].trim();
+        if (/^[\*\-]\s+/.test(curTrim)) {
+          items.push(curTrim.replace(/^[\*\-]\s+/, ""));
+          i++;
+        } else if (curTrim.length > 0 && !/^[\*\-]\s+/.test(curTrim) && !/^\d+\.\s+/.test(curTrim) && !curTrim.startsWith("#") && !curTrim.startsWith(">") && !curTrim.startsWith("```")) {
+          // Continuation line of bullet item
+          if (items.length > 0) {
+            items[items.length - 1] += " " + curTrim;
+          }
+          i++;
+        } else {
+          break;
+        }
+      }
+      blocks.push({ type: "ul", items });
+      continue;
     }
 
-    // Empty lines
-    if (!line.trim()) {
-      elements.push(<div key={index} className="h-3" />);
-      return;
+    // Numbered list item: 1. item
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (i < lines.length) {
+        const curTrim = lines[i].trim();
+        if (/^\d+\.\s+/.test(curTrim)) {
+          items.push(curTrim.replace(/^\d+\.\s+/, ""));
+          i++;
+        } else if (curTrim.length > 0 && !/^[\*\-]\s+/.test(curTrim) && !/^\d+\.\s+/.test(curTrim) && !curTrim.startsWith("#") && !curTrim.startsWith(">") && !curTrim.startsWith("```")) {
+          if (items.length > 0) {
+            items[items.length - 1] += " " + curTrim;
+          }
+          i++;
+        } else {
+          break;
+        }
+      }
+      blocks.push({ type: "ol", items });
+      continue;
     }
 
-    // Standard paragraphs
-    elements.push(
-      <p key={index} className="my-2 leading-[1.75] text-[17px] sm:text-[18px] text-[var(--text-main)]">
-        {renderInline(line)}
-      </p>
-    );
-  });
-
-  flushList("final-list");
-  if (inCodeBlock) {
-    flushCodeBlock("final-code");
+    // Regular paragraph: collect until empty line or block start
+    const pLines: string[] = [];
+    while (i < lines.length) {
+      const cur = lines[i];
+      const curTrim = cur.trim();
+      if (!curTrim) break;
+      // If a list item, heading, quote or code block starts, break paragraph
+      if (
+        /^[\*\-]\s+/.test(curTrim) ||
+        /^\d+\.\s+/.test(curTrim) ||
+        curTrim.startsWith("#") ||
+        curTrim.startsWith(">") ||
+        curTrim.startsWith("```")
+      ) {
+        break;
+      }
+      pLines.push(cur);
+      i++;
+    }
+    if (pLines.length > 0) {
+      blocks.push({ type: "p", lines: pLines });
+    }
   }
 
-  return <div className="space-y-1">{elements}</div>;
+  return blocks;
 }
 
 function renderInline(text: string): React.ReactNode[] {
@@ -148,12 +270,12 @@ function renderInline(text: string): React.ReactNode[] {
       return (
         <code
           key={i}
-          className="rounded bg-[var(--bg-input)] px-1.5 py-0.5 font-mono text-xs text-[var(--cyan-soft)] border border-[var(--border-line)]"
+          className="px-1.5 py-0.5 rounded bg-[var(--bg-input)] font-mono text-xs text-[var(--cyan-soft)] border border-[var(--border-line)]"
         >
           {part.slice(1, -1)}
         </code>
       );
     }
-    return part;
+    return <React.Fragment key={i}>{part}</React.Fragment>;
   });
 }

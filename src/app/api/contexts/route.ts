@@ -5,7 +5,7 @@ import os from "os";
 
 export async function GET() {
   try {
-    const contextsDir = path.join(os.homedir(), ".jedi", "1.0.0", "contexts");
+    const contextsDir = path.join(os.homedir(), ".yoda", "contexts");
     if (!fs.existsSync(contextsDir)) {
       return NextResponse.json({ contexts: [] });
     }
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing id or content" }, { status: 400 });
     }
 
-    const contextsDir = path.join(os.homedir(), ".jedi", "1.0.0", "contexts");
+    const contextsDir = path.join(os.homedir(), ".yoda", "contexts");
     if (!fs.existsSync(contextsDir)) {
       fs.mkdirSync(contextsDir, { recursive: true });
     }

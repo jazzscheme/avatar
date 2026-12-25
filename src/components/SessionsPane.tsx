@@ -84,7 +84,7 @@ export function SessionsPane({
                 : "text-[var(--text-muted)] hover:text-[var(--text-main)]"
             }`}
           >
-            Trash {trashSessions.length > 0 && `(${trashSessions.length})`}
+            Trash
           </button>
         </div>
 
@@ -204,33 +204,31 @@ export function SessionsPane({
       {/* Trash Tab */}
       {tab === "trash" && (
         <div className="flex-1 flex flex-col p-3 space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-[var(--border-line)]">
-            <span className="text-xs text-[var(--text-faint)]">
-              {trashSessions.length} in trash
-            </span>
+          <div className="flex items-center justify-end pb-2 border-b border-[var(--border-line)]">
             {trashSessions.length > 0 && (
               confirmingEmptyTrash ? (
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => {
-                      onEmptyTrash();
-                      setConfirmingEmptyTrash(false);
-                    }}
-                    className="text-[11px] text-rose-400 font-medium hover:underline cursor-pointer"
-                  >
-                    Confirm Empty
-                  </button>
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="text-[var(--text-muted)]">Permanently delete all?</span>
                   <button
                     onClick={() => setConfirmingEmptyTrash(false)}
-                    className="text-[11px] text-[var(--text-muted)] cursor-pointer"
+                    className="px-2 py-0.5 rounded text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-input)] transition-colors cursor-pointer"
                   >
                     Cancel
+                  </button>
+                  <button
+                    onClick={() => {
+                      setConfirmingEmptyTrash(false);
+                      onEmptyTrash();
+                    }}
+                    className="px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 transition-colors cursor-pointer font-medium"
+                  >
+                    Confirm
                   </button>
                 </div>
               ) : (
                 <button
                   onClick={() => setConfirmingEmptyTrash(true)}
-                  className="text-[11px] text-[var(--text-muted)] hover:text-rose-400 transition-colors cursor-pointer"
+                  className="py-0.5 text-xs text-[var(--text-muted)] hover:text-rose-400 transition-colors cursor-pointer"
                 >
                   Empty Trash
                 </button>
